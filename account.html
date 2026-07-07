@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kabinet - TUBA</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Style elementlari asosiy tema bilan bir xil */
+:root { 
+    --bg-color: #050505; --text-color: #ffffff; --text-muted: #d0d0d0; 
+    --card-bg: rgba(15, 15, 15, 0.75); --card-border: rgba(255, 191, 56, 0.15); 
+    --nav-bg: rgba(8, 8, 8, 0.96); --input-bg: #121212; --input-border: #3a2d12; 
+    --primary-gold: #ffbf38; --heading-color: #ffffff; 
+    --bg-gradient-overlay: linear-gradient(rgba(5, 5, 5, 0.75), rgba(5, 5, 5, 0.85)); 
+}
+[data-theme="light"] { 
+    --bg-color: #fdfdfd; --text-color: #222222; --text-muted: #555555; 
+    --card-bg: rgba(255, 255, 255, 0.8); --card-border: rgba(199, 134, 0, 0.15); 
+    --nav-bg: rgba(255, 255, 255, 0.96); --input-bg: #ffffff; --input-border: #e0d5c1; 
+    --primary-gold: #c78600; --heading-color: #111111; 
+    --bg-gradient-overlay: linear-gradient(rgba(255, 255, 255, 0.9), rgba(254, 251, 243, 0.93)); 
+}
+*{ margin:0; padding:0; box-sizing:border-box; font-family:'Poppins',sans-serif; transition: background 0.3s, color 0.3s; }
+body{ background: var(--bg-color); color: var(--text-color); padding-bottom: 110px; }
+body::before{ content:''; position:fixed; inset:0; background: var(--bg-gradient-overlay), url('img/ChatGPT Image 6 июл. 2026 г., 19_48_30.png'); background-size:cover; z-index:-2; }
+.container{ width:95%; margin:auto; }
+.navbar{ display:flex; justify-content:space-between; align-items:center; padding:25px 0; }
+.logo{ display:flex; align-items:center; gap:15px; cursor:pointer; }
+.logo img{ width:65px; border-radius:30px; }
+.logo h1{ font-size:38px; color:var(--primary-gold); font-weight:700; }
+
+.account-box { max-width: 650px; margin: 40px auto; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 35px; padding: 40px; backdrop-filter: blur(15px); box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
+.auth-form-layout { display: flex; flex-direction: column; gap: 20px; }
+.form-input-group { display: flex; flex-direction: column; gap: 8px; text-align: left; }
+.form-input-group label { font-size: 14px; color: var(--text-muted); font-weight: 500; }
+.form-input-group input, .form-input-group select { height: 52px; border-radius: 14px; border: 1px solid var(--input-border); background: var(--input-bg); color: var(--text-color); padding: 0 15px; outline: none; font-size: 15px; }
+.form-input-group input:focus { border-color: var(--primary-gold); }
+.form-submit-btn { height: 54px; border-radius: 14px; border: none; background: linear-gradient(to right, #ffcc66, #c78600); color: white; font-size: 17px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 15px rgba(199, 134, 0, 0.3); }
+
+/* CABINET SECTIONS DOCK */
+.profile-container { text-align: center; }
+.profile-avatar { width: 100px; height: 100px; border-radius: 50%; background: linear-gradient(to bottom, #ffcc66, #c78600); color: white; font-size: 42px; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px; font-weight: bold; box-shadow: 0 5px 15px rgba(255,191,56,0.3); }
+.info-card-list { background: rgba(0,0,0,0.15); border: 1px solid var(--card-border); border-radius: 20px; padding: 20px; text-align: left; margin: 20px 0; display: flex; justify-content: space-around; }
+.info-card-list p { font-size: 14px; }
+
+/* BUYURTMA STATUS BLOCK (UZUM MARKET FORMAT) */
+.section-sub-title { font-size: 18px; color: var(--primary-gold); margin: 25px 0 15px; text-align: left; font-weight: 600; border-left: 4px solid var(--primary-gold); padding-left: 10px; }
+.order-status-wrapper { background: rgba(0,0,0,0.2); border: 1px solid var(--card-border); border-radius: 20px; padding: 25px 15px; margin-bottom: 25px; }
+.status-steps { display: flex; justify-content: space-between; position: relative; margin-top: 15px; }
+.status-steps::before { content: ''; position: absolute; top: 15px; left: 10%; right: 10%; height: 3px; background: #333; z-index: 1; }
+.status-line-fill { position: absolute; top: 15px; left: 10%; width: 0%; height: 3px; background: var(--primary-gold); z-index: 2; transition: width 0.5s ease; }
+.step { display: flex; flex-direction: column; align-items: center; position: relative; z-index: 3; width: 25%; }
+.step-icon { width: 34px; height: 34px; border-radius: 50%; background: #222; border: 2px solid #444; color: #888; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: bold; margin-bottom: 8px; transition: all 0.3s; }
+.step.active .step-icon { background: var(--bg-color); border-color: var(--primary-gold); color: var(--primary-gold); box-shadow: 0 0 10px var(--primary-gold); }
+.step.done .step-icon { background: var(--primary-gold); border-color: var(--primary-gold); color: #000; }
+.step-text { font-size: 11px; color: var(--text-muted); text-align: center; font-weight: 500; }
+.step.active .step-text { color: var(--primary-gold); font-weight: 600; }
+
+/* NASTROYKA PANELI */
+.settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+.btn-save-settings { width: 100%; height: 48px; border-radius: 12px; border: 1px solid var(--primary-gold); background: transparent; color: var(--primary-gold); font-weight: 600; cursor: pointer; font-size: 15px; margin-bottom: 15px; transition: all 0.3s; }
+.btn-save-settings:hover { background: var(--primary-gold); color: #000; }
+.btn-logout { width: 100%; height: 48px; border-radius: 12px; border: 1px solid #ff4a4a; background: transparent; color: #ff4a4a; font-weight: 600; cursor: pointer; font-size: 15px; transition: all 0.3s; }
+.btn-logout:hover { background: #ff4a4a; color: white; }
+
+/* BOTTOM NAV */
+.bottom-nav { position:fixed; bottom:0; left:0; width:100%; height:75px; background:var(--nav-bg); border-top:1px solid var(--card-border); backdrop-filter:blur(25px); display:flex; justify-content:space-around; align-items:center; z-index:9999; }
+.nav-item { display:flex; flex-direction:column; align-items:center; justify-content:center; color:#888888; text-decoration:none; font-size:12px; font-weight:500; width:20%; height:100%; position: relative; }
+.nav-item svg { width:26px; height:26px; fill:#888888; margin-bottom:4px; }
+.nav-item.active { color:var(--primary-gold); font-weight:600; }
+.nav-item.active svg { fill:var(--primary-gold); }
+.nav-badge { position: absolute; top: 4px; right: 25px; background: var(--primary-gold); color: #000; font-size: 10px; font-weight: bold; padding: 1px 6px; border-radius: 10px; display: none; }
+
+@media(max-width:576px){
+    .settings-grid { grid-template-columns: 1fr; }
+    .account-box { padding: 25px 20px; margin: 20px auto; }
+    .status-steps::before, .status-line-fill { top: 12px; }
+    .step-icon { width: 28px; height: 28px; font-size: 11px; }
+    .step-text { font-size: 9px; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+    <div class="navbar">
+        <div class="logo" onclick="location.href='index.html'"><img src="img/logo tree.jpg"><div><h1>TUBA</h1></div></div>
+        <button class="theme-toggle" style="height:50px; width:50px; background:var(--input-bg); border:1px solid var(--input-border); border-radius:14px; color:var(--primary-gold); font-size: 20px; cursor: pointer;" onclick="toggleTheme()">🌙</button>
+    </div>
+
+    <div class="account-box">
+        <div id="authFormSection">
+            <h2 style="margin-bottom: 25px; text-align: center;" id="authPageTitle">Tizimga kirish</h2>
+            <form class="auth-form-layout" onsubmit="processAuth(event)">
+                <div class="form-input-group" id="regNameGroup" style="display: none;"><label>Ismingiz</label><input type="text" id="regName" placeholder="Ismingiz"></div>
+                <div class="form-input-group"><label>Telefon raqamingiz</label><input type="tel" id="regPhone" placeholder="+998" required></div>
+                <div class="form-input-group"><label>Parol</label><input type="password" id="regPassword" placeholder="••••••••" required></div>
+                <button type="submit" class="form-submit-btn" id="authSubmitBtn">Kirish</button>
+            </form>
+            <br>
+            <p style="text-align: center; color: var(--text-muted); cursor: pointer; font-size: 14px;" onclick="switchAuthMode()" id="authModeSwitchText">Akkountingiz yo'qmi? <span style="color: var(--primary-gold); font-weight: 600;">Registratsiya qilish</span></p>
+        </div>
+
+        <div id="profileSection" style="display: none;">
+            <div class="profile-container">
+                <div class="profile-avatar" id="avatarLetter">M</div>
+                <h2 id="userNameTitle">Mijoz</h2>
+                <p id="userPhoneTitle" style="color: var(--text-muted); margin-bottom: 15px; font-size: 14px;"></p>
+                
+                <div class="info-card-list">
+                    <p>🎁 <strong>Keshbek:</strong> <span style="color:var(--primary-gold); font-weight:600;">75 000 so'm</span></p>
+                    <p>💳 <strong>Tuba ID:</strong> <span id="tubaIdField" style="font-weight:600;">#48291</span></p>
+                </div>
+
+                <div class="section-sub-title">Buyurtma holati</div>
+                <div class="order-status-wrapper">
+                    <p id="orderStatusInfo" style="font-size: 13px; text-align: left; margin-bottom: 10px; color: var(--text-muted);">Faol buyurtmalar mavjud emas</p>
+                    <div class="status-steps">
+                        <div class="status-line-fill" id="statusProgressLine"></div>
+                        <div class="step" id="step1">
+                            <div class="step-icon">1</div>
+                            <div class="step-text">Qabul qilindi</div>
+                        </div>
+                        <div class="step" id="step2">
+                            <div class="step-icon">2</div>
+                            <div class="step-text">Yig'ilmoqda</div>
+                        </div>
+                        <div class="step" id="step3">
+                            <div class="step-icon">3</div>
+                            <div class="step-text">Yo'lda</div>
+                        </div>
+                        <div class="step" id="step4">
+                            <div class="step-icon">✓</div>
+                            <div class="step-text">Tayyor</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-sub-title">Shaxsiy sozlamalar</div>
+                <div class="settings-grid">
+                    <div class="form-input-group"><label>Ism</label><input type="text" id="settingsName" placeholder="Ismingiz"></div>
+                    <div class="form-input-group"><label>Familiya</label><input type="text" id="settingsSurname" placeholder="Familiyangiz"></div>
+                    <div class="form-input-group"><label>Qo'shimcha telefon</label><input type="tel" id="settingsAltPhone" placeholder="+998"></div>
+                    <div class="form-input-group">
+                        <label>Viloyat / Shahar</label>
+                        <select id="settingsRegion">
+                            <option value="Toshkent">Toshkent sh.</option>
+                            <option value="Samarqand">Samarqand</option>
+                            <option value="Farg'ona">Farg'ona</option>
+                            <option value="Andijon">Andijon</option>
+                            <option value="Namangan">Namangan</option>
+                            <option value="Buxoro">Buxoro</option>
+                            <option value="Xorazm">Xorazm</option>
+                            <option value="Qashqadaryo">Qashqadaryo</option>
+                            <option value="Surxondaryo">Surxondaryo</option>
+                            <option value="Navoiy">Navoiy</option>
+                            <option value="Jizzax">Jizzax</option>
+                            <option value="Sirdaryo">Sirdaryo</option>
+                            <option value="Qoraqalpog'iston">Qoraqalpog'iston res.</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-input-group" style="margin-bottom: 25px;"><label>Aniq yetkazib berish manzili</label><input type="text" id="settingsAddress" placeholder="Ko'cha, uy raqami, xonadon..."></div>
+                
+                <button class="btn-save-settings" onclick="saveSettings()">⚙️ Sozlamalarni saqlash</button>
+                <button class="btn-logout" onclick="processLogout()">Tizimdan chiqish</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="bottom-nav">
+    <a href="index.html" class="nav-item"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg><span>Bosh sahifa</span></a>
+    <a href="category.html" class="nav-item"><svg viewBox="0 0 24 24"><path d="M4 8h4V4H4v4zm6 12h4v-4h-4v4zm-6 0h4v-4H4v4z"/></svg><span>Kategoriyalar</span></a>
+    <a href="contact.html" class="nav-item"><svg viewBox="0 0 24 24"><path d="M20 15.5c-1.25 0-2.45-.2-3.57-.57-.35-.11-.74-.03-1.02.24l-2.2 2.2c-2.83-1.44-5.15-3.75-6.59-6.59l2.2-2.21c.28-.26.36-.65.25-1C8.7 6.45 8.5 5.25 8.5 4c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1 0 9.39 7.61 17 17 17 .55 0 1-.45 1-1v-3.5c0-.55-.45-1-1-1z"/></svg><span>Aloqa</span></a>
+    <a href="cart.html" class="nav-item">
+        <span class="nav-badge" id="navCartBadge">0</span>
+        <svg viewBox="0 0 24 24"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg>
+        <span>Savat</span>
+    </a>
+    <a href="account.html" class="nav-item active"><svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg><span>Kabinet</span></a>
+</div>
+
+<script>
+let isRegisterMode = false;
+
+// TIZIMGA KIRGANLIK HOLATINI TEKSHIRISH
+function checkStatus() {
+    const logged = localStorage.getItem('isLoggedIn');
+    if (logged === 'true') {
+        document.getElementById('authFormSection').style.display = 'none';
+        document.getElementById('profileSection').style.display = 'block';
+        
+        const uName = localStorage.getItem('userName') || "Mijoz";
+        document.getElementById('userNameTitle').innerText = uName;
+        document.getElementById('userPhoneTitle').innerText = localStorage.getItem('userPhone') || "";
+        document.getElementById('avatarLetter').innerText = uName.charAt(0).toUpperCase();
+        
+        // Sozlamalar inputlariga eski qiymatlarni yuklash
+        document.getElementById('settingsName').value = localStorage.getItem('userName') || "";
+        document.getElementById('settingsSurname').value = localStorage.getItem('userSurname') || "";
+        document.getElementById('settingsAltPhone').value = localStorage.getItem('userAltPhone') || "";
+        document.getElementById('settingsRegion').value = localStorage.getItem('userRegion') || "Toshkent";
+        document.getElementById('settingsAddress').value = localStorage.getItem('userAddress') || "";
+        
+        // Buyurtma holati va savat nishonini yangilash
+        updateOrderStatus();
+        updateNavBadge();
+    } else {
+        document.getElementById('authFormSection').style.display = 'block';
+        document.getElementById('profileSection').style.display = 'none';
+    }
+}
+
+// KIRISH / RO'YXATDAN O'TISH REJIMINI ALMASHTIRISH
+function switchAuthMode() {
+    isRegisterMode = !isRegisterMode;
+    document.getElementById('authPageTitle').innerText = isRegisterMode ? "Registratsiya qilish" : "Tizimga kirish";
+    document.getElementById('regNameGroup').style.display = isRegisterMode ? "flex" : "none";
+    document.getElementById('authSubmitBtn').innerText = isRegisterMode ? "Ro'yxatdan o'tish" : "Kirish";
+    document.getElementById('authModeSwitchText').innerHTML = isRegisterMode ? 
+        "Akkountingiz bormi? <span style='color: var(--primary-gold); font-weight:600;'>Tizimga kirish</span>" : 
+        "Akkountingiz yo'qmi? <span style='color: var(--primary-gold); font-weight:600;'>Registratsiya qilish</span>";
+}
+
+// AVTORIZATSIYA JARAYONI
+function processAuth(e) {
+    e.preventDefault();
+    localStorage.setItem('isLoggedIn', 'true');
+    const inputName = document.getElementById('regName').value || "Mijoz";
+    localStorage.setItem('userName', inputName);
+    localStorage.setItem('userPhone', document.getElementById('regPhone').value);
+    
+    // Immitatsiya: Agar savatda narsa bo'lsa avtomat buyurtma holatini yoqish uchun
+    let cart = JSON.parse(localStorage.getItem('globalCart')) || [];
+    if(cart.length > 0) {
+        localStorage.setItem('orderStatus', '1'); // 1 - Qabul qilindi holatida boshlanadi
+    }
+    
+    checkStatus();
+}
+
+// SHAXSIY SOZLAMALARNI LOCALSTORAGE GA SAQLASH
+function saveSettings() {
+    localStorage.setItem('userName', document.getElementById('settingsName').value);
+    localStorage.setItem('userSurname', document.getElementById('settingsSurname').value);
+    localStorage.setItem('userAltPhone', document.getElementById('settingsAltPhone').value);
+    localStorage.setItem('userRegion', document.getElementById('settingsRegion').value);
+    localStorage.setItem('userAddress', document.getElementById('settingsAddress').value);
+    
+    alert("Sozlamalar muvaffaqiyatli saqlandi! ⚙️");
+    checkStatus();
+}
+
+// DINAMIK BUYURTMA HOLATINI YANGILASH (UZUM MARKET USLUBIDA)
+function updateOrderStatus() {
+    // Holatni aniqlash: Agar status localSorage'da bo'lmasa o'chirib qo'yamiz
+    // Ssenariy uchun: '1'-Qabul qilindi, '2'-Yig'ilmoqda, '3'-Yo'lda, '4'-Tayyor
+    let currentStatus = localStorage.getItem('orderStatus') || '0';
+    
+    // Elementlarni tozalash
+    for(let i=1; i<=4; i++) {
+        document.getElementById('step' + i).classList.remove('active', 'done');
+    }
+    const progressLine = document.getElementById('statusProgressLine');
+    const statusInfo = document.getElementById('orderStatusInfo');
+    
+    if (currentStatus === '0') {
+        statusInfo.innerText = "Sizda hozircha faol buyurtmalar mavjud emas.";
+        progressLine.style.width = "0%";
+    } else {
+        let statusInt = parseInt(currentStatus);
+        
+        // Progress chizig'ini foizda to'ldirish
+        if(statusInt === 1) { progressLine.style.width = "0%"; statusInfo.innerText = "📦 Buyurtma qabul qilindi. Operator tez orada bog'lanadi."; }
+        if(statusInt === 2) { progressLine.style.width = "33%"; statusInfo.innerText = "🏭 Buyurtma TUBA Group omborida qadoqlanmoqda."; }
+        if(statusInt === 3) { progressLine.style.width = "66%"; statusInfo.innerText = "🚚 Buyurtma kuryer orqali manzilingizga yo'l oldi."; }
+        if(statusInt === 4) { progressLine.style.width = "100%"; statusInfo.innerText = "✅ Buyurtma yetib keldi! Uni topshirish punktidan olishingiz mumkin."; }
+        
+        // Visual qadamlarni yoritish
+        for(let i = 1; i <= 4; i++) {
+            let stepDiv = document.getElementById('step' + i);
+            if (i < statusInt) {
+                stepDiv.classList.add('done');
+            } else if (i === statusInt) {
+                stepDiv.classList.add('active');
+            }
+        }
+    }
+}
+
+// CHIQISH
+function processLogout() {
+    localStorage.clear();
+    checkStatus();
+}
+
+// SAVAT BILGILARIDAGI RAQAMNI YANGILASH
+function updateNavBadge() {
+    let cart = JSON.parse(localStorage.getItem('globalCart')) || [];
+    const badge = document.getElementById('navCartBadge');
+    if(!badge) return;
+    
+    let total = cart.reduce((sum, item) => sum + item.quantity, 0);
+    if(total > 0) {
+        badge.innerText = total;
+        badge.style.display = 'block';
+    } else {
+        badge.style.display = 'none';
+    }
+}
+
+// Sayt ochilganda localStorage'dan mavzuni tekshirib, avtomat ishlatadigan funksiya
+function applyTheme() {
+    const currentTheme = localStorage.getItem('theme') || 'dark';
+    const themeBtn = document.querySelector('.theme-toggle');
+    
+    if (currentTheme === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+        if(themeBtn) themeBtn.innerHTML = '☀️';
+    } else {
+        document.documentElement.removeAttribute('data-theme');
+        if(themeBtn) themeBtn.innerHTML = '🌙';
+    }
+}
+
+// Tugma bosilganda mavzuni almashtiradigan va uni xotiraga yozadigan funksiya
+function toggleTheme() {
+    if (document.documentElement.getAttribute('data-theme') === 'light') {
+        localStorage.setItem('theme', 'dark');
+    } else {
+        localStorage.setItem('theme', 'light');
+    }
+    applyTheme(); // O'zgarishni darhol shu sahifada aks ettirish
+}
+
+// SAHIFA YUKLANISHI BILAN AVTOMAT ISHLASIN
+window.addEventListener('DOMContentLoaded', () => {
+    applyTheme();
+    // Agar account.html bo'lsa, uning o'zini checkStatus() funksiyasini ham shu yerda chaqirib qo'yasiz
+    if (typeof checkStatus === "function") {
+        checkStatus();
+    }
+});</script>
+</body>
+</html>
